@@ -3,6 +3,23 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.build()
+        MainMenu.updatePlusPlusItems()
+        NotificationCenter.default.addObserver(forName: PlusPlus.changed, object: nil, queue: .main) { _ in
+            MainMenu.updatePlusPlusItems()
+        }
+    }
+
+    @objc func showSettings(_ sender: Any?) {
+        SettingsWindowController.shared.showWindow(sender)
+        SettingsWindowController.shared.window?.makeKeyAndOrderFront(sender)
+    }
+
+    @objc func newWordDocument(_ sender: Any?) {
+        (NSDocumentController.shared as? DocumentController)?.openUntitled(ofType: PlusPlus.wordType)
+    }
+
+    @objc func newSpreadsheet(_ sender: Any?) {
+        (NSDocumentController.shared as? DocumentController)?.openUntitled(ofType: PlusPlus.excelType)
     }
 
     // Clicking the app always gives you a fresh note.
@@ -10,11 +27,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 enum MainMenu {
+    static let plusPlusTag = 900
+    private static weak var fileMenu: NSMenu?
+
+    /// "New Word Document" and "New Spreadsheet" only show when Quick Note++ is on.
+    static func updatePlusPlusItems() {
+        for item in fileMenu?.items ?? [] where item.tag == plusPlusTag { item.isHidden = !PlusPlus.isEnabled }
+    }
+
     static func build() -> NSMenu {
         let main = NSMenu()
 
         let app = NSMenu()
         app.addItem(withTitle: "About Quick Note", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        app.addItem(.separator())
+        app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Quick Note", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -26,6 +53,10 @@ enum MainMenu {
 
         let file = NSMenu(title: "File")
         file.addItem(withTitle: "New Note", action: #selector(NSDocumentController.newDocument(_:)), keyEquivalent: "n")
+        let word = file.addItem(withTitle: "New Word Document", action: #selector(AppDelegate.newWordDocument(_:)), keyEquivalent: "")
+        word.tag = plusPlusTag
+        let excel = file.addItem(withTitle: "New Spreadsheet", action: #selector(AppDelegate.newSpreadsheet(_:)), keyEquivalent: "")
+        excel.tag = plusPlusTag
         file.addItem(withTitle: "Open…", action: #selector(NSDocumentController.openDocument(_:)), keyEquivalent: "o")
         let recent = NSMenu(title: "Open Recent")
         recent.addItem(withTitle: "Clear Menu", action: #selector(NSDocumentController.clearRecentDocuments(_:)), keyEquivalent: "")
@@ -38,6 +69,7 @@ enum MainMenu {
         file.addItem(withTitle: "Move To…", action: #selector(NSDocument.move(_:)), keyEquivalent: "")
         file.addItem(withTitle: "Revert to Saved", action: #selector(NSDocument.revertToSaved(_:)), keyEquivalent: "")
         add(file, to: main)
+        fileMenu = file
 
         let edit = NSMenu(title: "Edit")
         edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
@@ -85,6 +117,7 @@ enum MainMenu {
 }
 
 let app = NSApplication.shared
+_ = DocumentController() // the first one created becomes NSDocumentController.shared
 let delegate = AppDelegate()
 app.delegate = delegate
 app.run()

@@ -9,7 +9,7 @@ final class EditorWindowController: NSWindowController, NSToolbarDelegate, NSTex
     private static let styleItem = NSToolbarItem.Identifier("style")
     private static let emphasisItem = NSToolbarItem.Identifier("emphasis")
 
-    init(content: NSAttributedString) {
+    init(content: NSAttributedString, banner: String? = nil) {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 680, height: 760),
                               styleMask: [.titled, .closable, .miniaturizable, .resizable],
                               backing: .buffered, defer: false)
@@ -70,6 +70,7 @@ final class EditorWindowController: NSWindowController, NSToolbarDelegate, NSTex
         tv.delegate = self
         tv.onStyleChange = { [weak self] in self?.refreshToolbar() }
         load(content)
+        if let banner { window.addTitlebarAccessoryViewController(PlusPlus.banner(banner)) }
         window.center()
         window.makeFirstResponder(tv)
     }

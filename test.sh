@@ -9,3 +9,6 @@ swiftc -swift-version 5 Sources/Style.swift Sources/NoteFormat.swift Tests/Forma
 echo "── Editor tests"
 swiftc -swift-version 5 $(ls Sources/*.swift | grep -v main.swift) Tests/EditorTests/main.swift -o build/editor-tests
 ./build/editor-tests
+echo "── Quick Note++ tests"
+swiftc -swift-version 5 $(ls Sources/*.swift | grep -v main.swift) Tests/OfficeTests/main.swift -o build/office-tests
+./build/office-tests build

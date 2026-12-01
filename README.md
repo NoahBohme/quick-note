@@ -34,6 +34,7 @@ Quick Note wants none of that. You open it, a blank note appears, you write, you
 - **Native and lightweight:** under 1 MB (a ~300 KB download), pure Swift + AppKit, no dependencies, no network, no tracking.
 - **Feels like a Mac app:** autosave, versions, undo, find, dark mode, tabs, Open Recent.
 - **Universal:** runs natively on Apple Silicon and Intel, macOS 13 Ventura or newer.
+- **Optional Quick Note++:** switch it on to open Word and Excel files with just the basics ([see below](#quick-note-optional)).
 
 ## Install
 
@@ -65,6 +66,32 @@ curl -fsSL https://github.com/NoahBohme/quick-note/releases/latest/download/Quic
 - Pasted text is always pasted as plain text, so stray fonts and colors never sneak in.
 - Double-click any `.qnote` file in Finder to open it in Quick Note.
 
+## Quick Note++ (optional)
+
+Quick Note++ is **off by default**. Turn it on in **Quick Note → Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>),
+or just open a Word or Excel file and click **Turn On** when asked.
+
+<p align="center">
+  <img src="docs/screenshot-plusplus.png" width="560" alt="Quick Note++ showing an Excel file as a simple grid">
+</p>
+
+| | Word (`.docx`) | Excel (`.xlsx`) |
+| --- | --- | --- |
+| **Open** | ✓ | ✓ every sheet |
+| **Edit** | the same four styles: Normal, Header, Bold, Italic | cell values, numbers, dates, `=formulas` |
+| **Save** | ✓ | ✓ (opens in Excel, Numbers, LibreOffice and Google Sheets) |
+| **New** | File → New Word Document | File → New Spreadsheet |
+| **Kept when saving** | text, headers, bold, italic | values and formulas on every sheet |
+| **Left out when saving** | images, tables, colors, fonts, comments | cell formatting, charts, merged cells, comments |
+
+Quick Note++ never saves an Office file on its own. Nothing changes until you press <kbd>⌘</kbd> <kbd>S</kbd>.
+Because saving keeps only the basics, **save a copy** (File → Duplicate) if the original has formatting you want to keep.
+
+**In a spreadsheet:** click a cell and start typing, or use the formula bar at the top.
+<kbd>Return</kbd> moves down, <kbd>Tab</kbd> moves right, arrow keys move around, <kbd>Delete</kbd> clears a cell,
+and you can paste a block of cells copied from Excel. Formulas are worked out by Excel or Numbers when the file is opened there;
+Quick Note++ shows the last result saved in the file.
+
 ## The `.qnote` format
 
 A `.qnote` file is plain UTF-8 text with three rules:
@@ -89,7 +116,7 @@ You only need the Xcode Command Line Tools (`xcode-select --install`). No Xcode 
 git clone https://github.com/NoahBohme/quick-note.git
 cd quick-note
 ./build.sh        # → build/Quick Note.app and dist/QuickNote.zip
-./test.sh         # format + editor tests
+./test.sh         # format, editor and Quick Note++ tests
 ```
 
 ### Project layout
@@ -102,9 +129,13 @@ Sources/
   NoteTextView.swift            the four styles
   NoteFormat.swift              .qnote reader and writer
   Style.swift                   fonts and spacing
+  PlusPlus.swift                Quick Note++ setting, settings window
+  WordDocument.swift            Quick Note++: .docx ⇄ the four styles
+  SpreadsheetDocument.swift     Quick Note++: spreadsheet grid
+  XLSX.swift                    Quick Note++: .xlsx reader and writer
 Resources/                      Info.plist and app icon
 scripts/make-icon.swift         draws the icon
-Tests/                          format and headless editor tests
+Tests/                          format, editor and Office tests
 ```
 
 ## Contributing
