@@ -34,7 +34,8 @@ Quick Note wants none of that. You open it, a blank note appears, you write, you
 - **Native and lightweight:** under 1 MB (a ~300 KB download), pure Swift + AppKit, no dependencies, no network, no tracking.
 - **Feels like a Mac app:** autosave, versions, undo, find, dark mode, tabs, Open Recent.
 - **Universal:** runs natively on Apple Silicon and Intel, macOS 13 Ventura or newer.
-- **Optional Quick Note++:** switch it on to open Word and Excel files with just the basics ([see below](#quick-note-optional)).
+- **Optional Quick Note++:** switch it on to open Word, Excel and PDF files with just the basics ([see below](#quick-note-optional)).
+- **One click to make it your default** for notes (and PDF, Word and Excel if you like) in Settings.
 
 ## Install
 
@@ -69,20 +70,23 @@ curl -fsSL https://github.com/NoahBohme/quick-note/releases/latest/download/Quic
 ## Quick Note++ (optional)
 
 Quick Note++ is **off by default**. Turn it on in **Quick Note → Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>),
-or just open a Word or Excel file and click **Turn On** when asked.
+or just open a Word, Excel or PDF file and click **Turn On** when asked.
 
 <p align="center">
   <img src="docs/screenshot-plusplus.png" width="560" alt="Quick Note++ showing an Excel file as a simple grid">
 </p>
 
-| | Word (`.docx`) | Excel (`.xlsx`) |
-| --- | --- | --- |
-| **Open** | ✓ | ✓ every sheet |
-| **Edit** | the same four styles: Normal, Header, Bold, Italic | cell values, numbers, dates, `=formulas` |
-| **Save** | ✓ | ✓ (opens in Excel, Numbers, LibreOffice and Google Sheets) |
-| **New** | File → New Word Document | File → New Spreadsheet |
-| **Kept when saving** | text, headers, bold, italic | values and formulas on every sheet |
-| **Left out when saving** | images, tables, colors, fonts, comments | cell formatting, charts, merged cells, comments |
+| | Word (`.docx`) | Excel (`.xlsx`) | PDF |
+| --- | --- | --- | --- |
+| **Open** | ✓ | ✓ every sheet | ✓ (asks for the password if it's protected) |
+| **Edit** | the same four styles: Normal, Header, Bold, Italic | cell values, numbers, dates, `=formulas` | read only: scroll, zoom, select and copy text |
+| **Save** | ✓ | ✓ (opens in Excel, Numbers, LibreOffice and Google Sheets) | not needed, never changed |
+| **New** | File → New Word Document | File → New Spreadsheet | |
+| **Kept when saving** | text, headers, bold, italic | values and formulas on every sheet | |
+| **Left out when saving** | images, tables, colors, fonts, comments | cell formatting, charts, merged cells, comments | |
+
+**Reading a PDF:** scroll through the pages, zoom with <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd>,
+fit to the window with <kbd>⌘</kbd> <kbd>9</kbd>, and select text to copy it. The toolbar shows which page you're on.
 
 Quick Note++ never saves an Office file on its own. Nothing changes until you press <kbd>⌘</kbd> <kbd>S</kbd>.
 Because saving keeps only the basics, **save a copy** (File → Duplicate) if the original has formatting you want to keep.
@@ -91,6 +95,17 @@ Because saving keeps only the basics, **save a copy** (File → Duplicate) if th
 <kbd>Return</kbd> moves down, <kbd>Tab</kbd> moves right, arrow keys move around, <kbd>Delete</kbd> clears a cell,
 and you can paste a block of cells copied from Excel. Formulas are worked out by Excel or Numbers when the file is opened there;
 Quick Note++ shows the last result saved in the file.
+
+## Make Quick Note your default app
+
+Open **Quick Note → Settings…** (or **Quick Note → Use Quick Note as Default…**) and click
+**Use Quick Note as Default**. Double-clicking a `.qnote` file in Finder will then always open Quick Note.
+With Quick Note++ turned on you can do the same for PDF, Word and Excel files, all together or one type at a time.
+macOS may ask you to confirm the change.
+
+<p align="center">
+  <img src="docs/screenshot-settings.png" width="380" alt="Quick Note settings with Quick Note++ and the default-app buttons">
+</p>
 
 ## The `.qnote` format
 
@@ -129,10 +144,11 @@ Sources/
   NoteTextView.swift            the four styles
   NoteFormat.swift              .qnote reader and writer
   Style.swift                   fonts and spacing
-  PlusPlus.swift                Quick Note++ setting, settings window
+  PlusPlus.swift                Quick Note++ setting, settings, default app
   WordDocument.swift            Quick Note++: .docx ⇄ the four styles
   SpreadsheetDocument.swift     Quick Note++: spreadsheet grid
   XLSX.swift                    Quick Note++: .xlsx reader and writer
+  PDFViewerDocument.swift       Quick Note++: PDF reader
 Resources/                      Info.plist and app icon
 scripts/make-icon.swift         draws the icon
 Tests/                          format, editor and Office tests

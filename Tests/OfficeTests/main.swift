@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 // Quick Note++ tests: .xlsx and .docx round trips.
 // Usage: office-tests            run the tests
 //        office-tests dump FILE  print a summary of a .xlsx/.docx (used to check files from other apps)
@@ -69,4 +70,21 @@ sdoc.setCell(Cell.fromInput("=B1*2"), at: CellPos(row: 10, col: 3), sheet: 0)
 check("spreadsheet edit", sdoc.workbook.sheets[0].cells[CellPos(row: 10, col: 3)]?.formula == "B1*2")
 let saved = try! XLSX.read(try! sdoc.data(ofType: PlusPlus.excelType))
 check("spreadsheet saves edit", saved.sheets[0].cells[CellPos(row: 10, col: 3)]?.formula == "B1*2")
+
+// PDF reader
+let page = NSTextView(frame: NSRect(x: 0, y: 0, width: 612, height: 792))
+page.string = "Hello from a PDF"
+let pdfData = page.dataWithPDF(inside: page.bounds)
+let pdoc = PDFViewerDocument()
+try! pdoc.read(from: pdfData, ofType: PlusPlus.pdfType)
+pdoc.makeWindowControllers()
+let pwc = pdoc.windowControllers.first as! PDFWindowController
+check("pdf opens", pwc.pdfView.document?.pageCount == 1)
+check("pdf text readable", pwc.pdfView.document?.string?.contains("Hello from a PDF") == true)
+check("pdf is gated by Quick Note++", PlusPlus.types.contains(PlusPlus.pdfType))
+check("bad pdf is rejected", (try? PDFViewerDocument().read(from: Data("nope".utf8), ofType: PlusPlus.pdfType)) == nil)
+
+// Default app status can be read for every type (we never change it in tests)
+for t in DefaultAppType.all { _ = t.isDefault }
+check("default-app types known", DefaultAppType.all.allSatisfy { UTType($0.uti) != nil })
 exit(failures == 0 ? 0 : 1)

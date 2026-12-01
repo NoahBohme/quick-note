@@ -12,6 +12,26 @@ func render(_ win: NSWindow, to path: String) {
     print("wrote", path)
 }
 
+if CommandLine.arguments.contains("settings") {
+    let win = SettingsWindowController.shared.window!
+    render(win, to: CommandLine.arguments[1])
+    exit(0)
+}
+
+if CommandLine.arguments.contains("pdf") {
+    let page = NSTextView(frame: NSRect(x: 0, y: 0, width: 612, height: 792))
+    page.textContainerInset = NSSize(width: 60, height: 70)
+    page.textStorage?.setAttributedString(NoteFormat.parse("# Quarterly report\nRevenue grew **12%** compared to last quarter.\nCosts stayed *flat*.\n\n# Next steps\nHire two engineers.\nLaunch the new onboarding flow."))
+    let doc = PDFViewerDocument()
+    try! doc.read(from: page.dataWithPDF(inside: page.bounds), ofType: PlusPlus.pdfType)
+    doc.fileURL = URL(fileURLWithPath: "/tmp/Report.pdf")
+    doc.makeWindowControllers()
+    let win = doc.windowControllers.first!.window!
+    win.setContentSize(NSSize(width: 640, height: 520))
+    render(win, to: CommandLine.arguments[1])
+    exit(0)
+}
+
 if CommandLine.arguments.contains("sheet") {
     var sheet = Sheet(name: "December")
     let rows: [[String]] = [["Expense", "Amount", "Date"], ["Coffee beans", "89,5", "2026-12-01"],

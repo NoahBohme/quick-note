@@ -1,4 +1,5 @@
 import AppKit
+import PDFKit
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -42,6 +43,7 @@ enum MainMenu {
         app.addItem(withTitle: "About Quick Note", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: "Settings…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: ",")
+        app.addItem(withTitle: "Use Quick Note as Default…", action: #selector(AppDelegate.showSettings(_:)), keyEquivalent: "")
         app.addItem(.separator())
         app.addItem(withTitle: "Hide Quick Note", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         app.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
@@ -97,6 +99,12 @@ enum MainMenu {
         format.addItem(withTitle: "Bold", action: #selector(NoteTextView.toggleBoldStyle(_:)), keyEquivalent: "b")
         format.addItem(withTitle: "Italic", action: #selector(NoteTextView.toggleItalicStyle(_:)), keyEquivalent: "i")
         add(format, to: main)
+
+        let view = NSMenu(title: "View")
+        view.addItem(withTitle: "Zoom In", action: #selector(PDFView.zoomIn(_:)), keyEquivalent: "+")
+        view.addItem(withTitle: "Zoom Out", action: #selector(PDFView.zoomOut(_:)), keyEquivalent: "-")
+        view.addItem(withTitle: "Zoom to Fit", action: #selector(PDFWindowController.zoomToFit(_:)), keyEquivalent: "9")
+        add(view, to: main)
 
         let window = NSMenu(title: "Window")
         window.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
