@@ -104,6 +104,10 @@ enum MainMenu {
         view.addItem(withTitle: "Zoom In", action: #selector(PDFView.zoomIn(_:)), keyEquivalent: "+")
         view.addItem(withTitle: "Zoom Out", action: #selector(PDFView.zoomOut(_:)), keyEquivalent: "-")
         view.addItem(withTitle: "Zoom to Fit", action: #selector(PDFWindowController.zoomToFit(_:)), keyEquivalent: "9")
+        view.addItem(withTitle: "Fit Page", action: #selector(DjVuWindowController.fitPage(_:)), keyEquivalent: "8")
+        view.addItem(.separator())
+        view.addItem(withTitle: "Go to Page…", action: #selector(DjVuWindowController.goToPagePrompt(_:)), keyEquivalent: "g")
+            .keyEquivalentModifierMask = [.command, .option]
         add(view, to: main)
 
         let window = NSMenu(title: "Window")

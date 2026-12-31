@@ -4,9 +4,51 @@ import AppKit
 final class NoteTextView: NSTextView {
     var onStyleChange: (() -> Void)?
 
+    // MARK: Paste and drop
+
     // Pasted or dropped text comes in as plain text, so foreign fonts never sneak in.
-    override var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string] }
-    override func paste(_ sender: Any?) { pasteAsPlainText(sender) }
+    // AppKit's own pasteAsPlainText does nothing when readablePasteboardTypes is narrowed,
+    // so read the pasteboard and insert the text ourselves.
+    override var readablePasteboardTypes: [NSPasteboard.PasteboardType] { [.string, .rtf, .rtfd, .fileURL, .URL] }
+    override var acceptableDragTypes: [NSPasteboard.PasteboardType] { readablePasteboardTypes }
+
+    override func paste(_ sender: Any?) { insertPlainText(from: .general) }
+    override func pasteAsPlainText(_ sender: Any?) { paste(sender) }
+    override func pasteAsRichText(_ sender: Any?) { paste(sender) }
+
+    // Drag and drop and the Services menu come through here.
+    override func readSelection(from pboard: NSPasteboard, type: NSPasteboard.PasteboardType) -> Bool {
+        insertPlainText(from: pboard)
+    }
+
+    @discardableResult
+    func insertPlainText(from pboard: NSPasteboard) -> Bool {
+        guard isEditable, let text = Self.plainText(from: pboard), !text.isEmpty else { return false }
+        breakUndoCoalescing() // a paste is its own undo step, separate from typing
+        insertText(text, replacementRange: selectedRange())
+        breakUndoCoalescing()
+        return true
+    }
+
+    /// The text on a pasteboard: plain text if there is any, otherwise the text of rich content or a link.
+    static func plainText(from pboard: NSPasteboard) -> String? {
+        let items = pboard.pasteboardItems ?? []
+        let strings = items.compactMap { $0.string(forType: .string) }
+        var text = strings.isEmpty ? pboard.string(forType: .string) : strings.joined(separator: "\n")
+        if text == nil, let data = pboard.data(forType: .rtf) {
+            text = NSAttributedString(rtf: data, documentAttributes: nil)?.string
+        }
+        if text == nil, let data = pboard.data(forType: .rtfd) {
+            text = NSAttributedString(rtfd: data, documentAttributes: nil)?.string
+        }
+        if text == nil, let urls = pboard.readObjects(forClasses: [NSURL.self]) as? [URL], !urls.isEmpty {
+            text = urls.map { $0.isFileURL ? $0.path : $0.absoluteString }.joined(separator: "\n")
+        }
+        return text?
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+            .replacingOccurrences(of: "\u{FFFC}", with: "") // placeholders for images
+    }
 
     // Pressing Return at the end of a header goes back to normal text.
     override func insertNewline(_ sender: Any?) {

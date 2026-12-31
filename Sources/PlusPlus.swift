@@ -2,7 +2,7 @@ import AppKit
 import UniformTypeIdentifiers
 
 /// Quick Note++ is an optional mode (off by default) that lets Quick Note open
-/// Word (.docx) and Excel (.xlsx) files with only the most basic features.
+/// Word (.docx), Excel (.xlsx), PDF and DjVu files with only the most basic features.
 enum PlusPlus {
     static let defaultsKey = "QuickNotePlusPlus"
     static let changed = Notification.Name("QuickNotePlusPlusChanged")
@@ -10,8 +10,9 @@ enum PlusPlus {
     static let wordType = "org.openxmlformats.wordprocessingml.document"
     static let excelType = "org.openxmlformats.spreadsheetml.sheet"
     static let pdfType = "com.adobe.pdf"
+    static let djvuType = "org.djvuzone.djvu"
     static let noteType = "com.noahbohme.quicknote.note"
-    static let types: Set<String> = [wordType, excelType, pdfType]
+    static let types: Set<String> = [wordType, excelType, pdfType, djvuType]
 
     static var isEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: defaultsKey) }
@@ -50,14 +51,20 @@ enum PlusPlus {
     }
 }
 
-/// Keeps Word and Excel files out unless Quick Note++ is turned on.
+/// Keeps Word, Excel, PDF and DjVu files out unless Quick Note++ is turned on.
 final class DocumentController: NSDocumentController {
+    // Another app may claim .djvu files under a different type name; always treat them as ours.
+    override func typeForContents(of url: URL) throws -> String {
+        if ["djvu", "djv"].contains(url.pathExtension.lowercased()) { return PlusPlus.djvuType }
+        return try super.typeForContents(of: url)
+    }
+
     override func makeDocument(withContentsOf url: URL, ofType typeName: String) throws -> NSDocument {
         if PlusPlus.types.contains(typeName) && !PlusPlus.isEnabled {
             let alert = NSAlert()
             alert.messageText = "Turn on Quick Note++?"
-            alert.informativeText = "“\(url.lastPathComponent)” is a Word, Excel or PDF file. Quick Note++ can open it "
-                + "with just the basics: text and the four styles for Word, values and formulas for Excel, and reading for PDF."
+            alert.informativeText = "“\(url.lastPathComponent)” is a Word, Excel, PDF or DjVu file. Quick Note++ can open it "
+                + "with just the basics: text and the four styles for Word, values and formulas for Excel, and reading for PDF and DjVu."
             alert.addButton(withTitle: "Turn On")
             alert.addButton(withTitle: "Cancel")
             guard alert.runModal() == .alertFirstButtonReturn else { throw CocoaError(.userCancelled) }
@@ -100,6 +107,7 @@ struct DefaultAppType {
     static let all = [
         DefaultAppType(title: "Notes (.qnote)", uti: PlusPlus.noteType, needsPlusPlus: false),
         DefaultAppType(title: "PDF documents (.pdf)", uti: PlusPlus.pdfType, needsPlusPlus: true),
+        DefaultAppType(title: "DjVu documents (.djvu)", uti: PlusPlus.djvuType, needsPlusPlus: true),
         DefaultAppType(title: "Word documents (.docx)", uti: PlusPlus.wordType, needsPlusPlus: true),
         DefaultAppType(title: "Excel spreadsheets (.xlsx)", uti: PlusPlus.excelType, needsPlusPlus: true),
     ]
@@ -139,10 +147,11 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         checkbox.action = #selector(toggled)
         checkbox.font = .systemFont(ofSize: 13, weight: .semibold)
         let info = Self.note(
-            "Open Word, Excel and PDF files with just the basics:\n"
+            "Open Word, Excel, PDF and DjVu files with just the basics:\n"
             + "• Word (.docx): text, headers, bold and italic\n"
             + "• Excel (.xlsx): cell values, formulas and multiple sheets\n"
-            + "• PDF: read, zoom, select and copy text\n\n"
+            + "• PDF: read, zoom, select and copy text\n"
+            + "• DjVu: read, zoom, search and copy a page's text\n\n"
             + "Anything else in Word and Excel files (images, tables, colors, charts, cell formatting) "
             + "is left out when you save, so keep a copy of important files.")
 

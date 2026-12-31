@@ -31,11 +31,11 @@ Quick Note wants none of that. You open it, a blank note appears, you write, you
 - **Opens straight to a new note.** No library, no welcome screen.
 - **Four styles, nothing else:** Normal, Header, **Bold**, *Italic*.
 - **Its own tiny file format** (`.qnote`). It's just text, so it's readable anywhere.
-- **Native and lightweight:** under 1 MB (a ~300 KB download), pure Swift + AppKit, no dependencies, no network, no tracking.
+- **Native and lightweight:** about 5 MB (a ~2 MB download), Swift + AppKit, nothing else to install, no network, no tracking.
 - **Feels like a Mac app:** autosave, versions, undo, find, dark mode, tabs, Open Recent.
 - **Universal:** runs natively on Apple Silicon and Intel, macOS 13 Ventura or newer.
-- **Optional Quick Note++:** switch it on to open Word, Excel and PDF files with just the basics ([see below](#quick-note-optional)).
-- **One click to make it your default** for notes (and PDF, Word and Excel if you like) in Settings.
+- **Optional Quick Note++:** switch it on to open Word, Excel, PDF and DjVu files with just the basics ([see below](#quick-note-optional)).
+- **One click to make it your default** for notes (and PDF, DjVu, Word and Excel if you like) in Settings.
 
 ## Install
 
@@ -64,13 +64,13 @@ curl -fsSL https://github.com/NoahBohme/quick-note/releases/latest/download/Quic
 
 - <kbd>⌘</kbd> <kbd>N</kbd> new note · <kbd>⌘</kbd> <kbd>S</kbd> save · <kbd>⌘</kbd> <kbd>O</kbd> open · <kbd>⌘</kbd> <kbd>F</kbd> find
 - Press <kbd>Return</kbd> at the end of a header and you're back to normal text.
-- Pasted text is always pasted as plain text, so stray fonts and colors never sneak in.
+- Pasted text is always pasted as plain text, so stray fonts and colors never sneak in. Links and files paste as their address or path.
 - Double-click any `.qnote` file in Finder to open it in Quick Note.
 
 ## Quick Note++ (optional)
 
 Quick Note++ is **off by default**. Turn it on in **Quick Note → Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>),
-or just open a Word, Excel or PDF file and click **Turn On** when asked.
+or just open a Word, Excel, PDF or DjVu file and click **Turn On** when asked.
 
 <p align="center">
   <img src="docs/screenshot-plusplus.png" width="560" alt="Quick Note++ showing an Excel file as a simple grid">
@@ -88,6 +88,10 @@ or just open a Word, Excel or PDF file and click **Turn On** when asked.
 **Reading a PDF:** scroll through the pages, zoom with <kbd>⌘</kbd> <kbd>+</kbd> / <kbd>⌘</kbd> <kbd>−</kbd>,
 fit to the window with <kbd>⌘</kbd> <kbd>9</kbd>, and select text to copy it. The toolbar shows which page you're on.
 
+**Reading a DjVu file** (`.djvu`, `.djv`): works like PDF and is read only. Search the hidden (OCR) text with <kbd>⌘</kbd> <kbd>F</kbd>,
+copy the current page's text with <kbd>⌘</kbd> <kbd>C</kbd>, go to a page with <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>G</kbd>,
+and fit the width or the page with <kbd>⌘</kbd> <kbd>9</kbd> / <kbd>⌘</kbd> <kbd>8</kbd>. Each file reopens on the page where you stopped.
+
 Quick Note++ never saves an Office file on its own. Nothing changes until you press <kbd>⌘</kbd> <kbd>S</kbd>.
 Because saving keeps only the basics, **save a copy** (File → Duplicate) if the original has formatting you want to keep.
 
@@ -100,7 +104,7 @@ Quick Note++ shows the last result saved in the file.
 
 Open **Quick Note → Settings…** (or **Quick Note → Use Quick Note as Default…**) and click
 **Use Quick Note as Default**. Double-clicking a `.qnote` file in Finder will then always open Quick Note.
-With Quick Note++ turned on you can do the same for PDF, Word and Excel files, all together or one type at a time.
+With Quick Note++ turned on you can do the same for PDF, DjVu, Word and Excel files, all together or one type at a time.
 macOS may ask you to confirm the change.
 
 <p align="center">
@@ -125,13 +129,14 @@ and you can open, read, grep or diff any note with any text editor, forever.
 
 ## Build it yourself
 
-You only need the Xcode Command Line Tools (`xcode-select --install`). No Xcode project, no packages.
+You need the Xcode Command Line Tools (`xcode-select --install`) and `cmake` (`brew install cmake`). No Xcode project.
+The first build downloads and compiles DjVuLibre and libjpeg-turbo into `vendor/`, which takes a minute or two.
 
 ```bash
 git clone https://github.com/NoahBohme/quick-note.git
 cd quick-note
 ./build.sh        # → build/Quick Note.app and dist/QuickNote.zip
-./test.sh         # format, editor and Quick Note++ tests
+./test.sh         # format, editor, Quick Note++ and DjVu tests
 ```
 
 ### Project layout
@@ -149,9 +154,15 @@ Sources/
   SpreadsheetDocument.swift     Quick Note++: spreadsheet grid
   XLSX.swift                    Quick Note++: .xlsx reader and writer
   PDFViewerDocument.swift       Quick Note++: PDF reader
+  DjVuDocument.swift            Quick Note++: DjVu reader (document)
+  DjVuWindowController.swift    Quick Note++: DjVu window, toolbar, search
+  DjVuPagesView.swift           Quick Note++: DjVu scrolling pages
+  DjVuEngine.swift              Quick Note++: wrapper around DjVuLibre
+  CDjVu/                        C module for DjVuLibre
 Resources/                      Info.plist and app icon
 scripts/make-icon.swift         draws the icon
-Tests/                          format, editor and Office tests
+scripts/build-djvulibre.sh      builds DjVuLibre as a universal static library
+Tests/                          format, editor, Office and DjVu tests
 ```
 
 ## Contributing
@@ -161,4 +172,6 @@ need a very good reason. Bug fixes, polish and accessibility improvements are al
 
 ## License
 
-[MIT](LICENSE). Use it, fork it, ship it.
+Quick Note's own source code is [MIT](LICENSE). The built app includes [DjVuLibre](https://djvu.sourceforge.net/)
+(GNU GPL v2 or later) and libjpeg-turbo, so the app as a whole is distributed under the GPL.
+Their licenses are inside the app, and `scripts/build-djvulibre.sh` fetches their exact source.

@@ -27,7 +27,7 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Open source under the MIT License.</string>
+	<string>Open source (MIT). Includes DjVuLibre, licensed under the GNU GPL v2 or later.</string>
 	<key>CFBundleDocumentTypes</key>
 	<array>
 		<dict>
@@ -86,6 +86,20 @@
 			<key>NSDocumentClass</key>
 			<string>PDFViewerDocument</string>
 		</dict>
+		<dict>
+			<key>CFBundleTypeName</key>
+			<string>DjVu Document</string>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>LSHandlerRank</key>
+			<string>Alternate</string>
+			<key>LSItemContentTypes</key>
+			<array>
+				<string>org.djvuzone.djvu</string>
+			</array>
+			<key>NSDocumentClass</key>
+			<string>DjVuDocument</string>
+		</dict>
 	</array>
 	<key>UTExportedTypeDeclarations</key>
 	<array>
@@ -113,6 +127,24 @@
 	</array>
 	<key>UTImportedTypeDeclarations</key>
 	<array>
+		<dict>
+			<key>UTTypeIdentifier</key>
+			<string>org.djvuzone.djvu</string>
+			<key>UTTypeDescription</key>
+			<string>DjVu Document</string>
+			<key>UTTypeConformsTo</key>
+			<array>
+				<string>public.data</string>
+				<string>public.composite-content</string>
+			</array>
+			<key>UTTypeTagSpecification</key>
+			<dict>
+				<key>public.filename-extension</key>
+				<array><string>djvu</string><string>djv</string></array>
+				<key>public.mime-type</key>
+				<array><string>image/vnd.djvu</string><string>image/x-djvu</string></array>
+			</dict>
+		</dict>
 		<dict>
 			<key>UTTypeIdentifier</key>
 			<string>org.openxmlformats.wordprocessingml.document</string>
