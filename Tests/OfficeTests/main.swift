@@ -86,5 +86,11 @@ check("bad pdf is rejected", (try? PDFViewerDocument().read(from: Data("nope".ut
 
 // Default app status can be read for every type (we never change it in tests)
 for t in DefaultAppType.all { _ = t.isDefault }
-check("default-app types known", DefaultAppType.all.allSatisfy { UTType($0.uti) != nil })
+// Check the app's own Info.plist, not the Mac's type list: Quick Note may not be installed here (CI).
+let info = NSDictionary(contentsOfFile: "Resources/Info.plist") as? [String: Any] ?? [:]
+let opens = (info["CFBundleDocumentTypes"] as? [[String: Any]] ?? []).flatMap { $0["LSItemContentTypes"] as? [String] ?? [] }
+let declared = ["UTExportedTypeDeclarations", "UTImportedTypeDeclarations"]
+    .flatMap { info[$0] as? [[String: Any]] ?? [] }.compactMap { $0["UTTypeIdentifier"] as? String }
+check("default-app types are declared in Info.plist",
+      DefaultAppType.all.allSatisfy { opens.contains($0.uti) && (declared.contains($0.uti) || $0.uti == PlusPlus.pdfType) })
 exit(failures == 0 ? 0 : 1)
